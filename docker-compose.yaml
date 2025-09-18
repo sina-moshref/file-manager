@@ -1,0 +1,69 @@
+services:
+  backend:
+    build: ./medical/backend
+    container_name: backend
+    ports:
+      - "5000:5000"
+    networks:
+      - "asulah"
+    depends_on:
+      - manager
+
+  frontend:
+    build: ./medical/frontend
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    networks:
+      - asulah
+    depends_on:
+      - backend
+
+  manager:
+    build: ./manager
+    container_name: manager
+    ports:
+      - "8000:8000"
+    networks:
+      - asulah
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://user_test:password_test@db:5432/mydb
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - ./manager:/app
+
+  db:
+    image: postgres:15
+    restart: always
+    container_name: db
+    environment:
+      POSTGRES_USER: user_test
+      POSTGRES_PASSWORD: password_test
+      POSTGRES_DB: mydb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user_test -d mydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - asulah
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+networks:
+  asulah:
+    driver: bridge
+
+volumes:
+  postgres_data:
