@@ -1,68 +1,73 @@
-:
-
 📁 Folder Manager System
-A full-stack application that allows users to select folders, scan their contents, and store the file structure in a database with a beautiful web interface.
+A complete full-stack application for scanning, storing, and managing folder structures with a modern web interface. Users can select folders, scan their contents, and view the file hierarchy through an intuitive React frontend.
 
 🚀 Features
-🌐 Web-based Folder Selection - Browser interface for selecting folders
+🌐 Web-Based Interface - Modern React frontend for folder selection
 
-📊 File Structure Storage - Stores folder hierarchy in PostgreSQL database
+📊 File Structure Storage - PostgreSQL database for persistent storage
 
-🎯 Absolute Path Processing - Local Python processor for filesystem access
+🔍 File System Integration - Direct filesystem access via Docker volumes
 
-⚡ Real-time Display - Instant visualization of stored folder structures
+🎯 Cross-Platform Support - Windows path handling with drive mapping
 
-🗑️ One-Click Cleanup - Easy database clearing functionality
+⚡ Real-Time Display - Instant folder structure visualization
 
-🐳 Dockerized - Full containerization for easy deployment
+🗑️ Data Management - One-click database clearing
+
+🐳 Containerized Deployment - Full Docker Compose setup
+
+🔄 Automation Scripts - Bash scripts for easy management
 
 🏗️ System Architecture
 text
-Frontend (React) → Backend (Node.js) → Manager (FastAPI) → Main Processor (Python) → Database (PostgreSQL)
+Frontend (React) → Backend (Node.js/Express) → Manager (FastAPI) → Database (PostgreSQL)
+↓
+File System (via Docker Volumes)
 📦 Tech Stack
-Frontend: React.js + Vite
-
-Backend: Node.js + Express
-
-API Gateway: FastAPI (Python)
-
-Database: PostgreSQL
-
-Containerization: Docker + Docker Compose
-
-File Processing: Python + AsyncPG
-
-🛠️ Installation & Setup
+Component Technology
+Frontend React.js + Vite
+Backend Node.js + Express
+API Gateway FastAPI (Python)
+Database PostgreSQL
+Containerization Docker + Docker Compose
+File Processing Python + AsyncPG
+🛠️ Quick Start
 Prerequisites
 Docker Desktop
 
 Docker Compose
 
-Python 3.11+ (for local processor)
+Git
 
-Quick Start
+Installation & Running
 Clone the repository
 
 bash
-git clone <your-repo-url>
+git clone <your-repository-url>
 cd folder-manager
-Start the application
-
-bash
-docker-compose up --build
-Access the services
-
-Start the Local Python Processor (on your host machine - NEW TERMINAL):
+Start with automation scripts (Recommended)
 
 bash
 
-# Install requirements (one-time)
+# Make scripts executable (Linux/Mac)
 
-pip install fastapi uvicorn aiohttp
+chmod +x start.sh stop.sh restart.sh
 
-# Run the main processor
+# Start the system
 
-python manager/main_processor.py
+./start.sh
+Or use Docker Compose directly
+
+bash
+
+# Start all services
+
+docker-compose up -d
+
+# View logs
+
+docker-compose logs -f
+Access the application
 
 Frontend: http://localhost:5173
 
@@ -70,38 +75,21 @@ Backend API: http://localhost:5000
 
 Manager API: http://localhost:8000
 
-Main Processor: http://localhost:8002
+Database: localhost:5432
 
-Database: localhost:5432 (mydb)
-
-Manual Setup (Development)
-Start the database
-
-bash
-docker-compose up db -d
-Start the local Python processor
-
-bash
-cd manager
-pip install -r requirements.txt
-python main_processor.py
-Start the backend services
-
-bash
-docker-compose up backend manager frontend
 🎮 Usage
 
 1. Upload a Folder
-   Click "Select Folder" in the web interface
+   Open http://localhost:5173 in your browser
 
-Select any folder from your system
+Click "Select Folder" and choose any directory
 
-Enter the absolute path when prompted
+Enter the absolute path when prompted (e.g., E:/Projects/MyProject)
 
-Click "Process Folder" to scan and store
+Click "Process Folder" to scan and store the structure
 
 2. View Stored Data
-   The main dashboard displays all stored folders
+   The dashboard displays all scanned folders
 
 Each folder card shows:
 
@@ -109,99 +97,167 @@ Folder name
 
 Number of files
 
-First 5 files with "show more" option
+File hierarchy structure
 
-3. Manage Database
+Quick file preview
+
+3. Manage Data
    Refresh: Click the refresh button to update the view
 
-Clear All: Use the "Clear Database" button to remove all data
+Clear Database: Use the "Clear Database" button (with confirmation)
 
-⚠️ Confirmation dialog prevents accidental deletion
+Auto-refresh: Interface updates automatically after operations
 
 🔧 API Endpoints
-Manager Service (FastAPI)
-POST /receive-folder-path - Process folder path
-
-GET /get-folders - Retrieve all folders and files
-
-DELETE /clear-db - Clear database contents
-
-GET /debug-db - Debug endpoint for raw data
-
-Backend Service (Node.js)
-POST /api/folder - Receive folder data from frontend
-
-GET /api/folders - Get all stored folders
-
-DELETE /api/clear-db - Clear database
-
-🐛 Troubleshooting
-Common Issues
-Database Connection Refused
-
-bash
-docker-compose down -v
-docker-compose up --build
-Port Already in Use
-
-bash
-
-# Check running containers
-
-docker ps
-
-# Stop conflicting containers
-
-docker stop <container-name>
-Permission Denied (Windows)
-
-Use Git Bash instead of Command Prompt
-
-Or update Dockerfile to handle permissions internally
-
-Debug Commands
-bash
-
-# Check container logs
-
-docker-compose logs manager
-docker-compose logs db
-
-# Test database connection
-
-docker exec -it db psql -U user_test -d mydb
-
-# Check network connectivity
-
-docker exec manager ping db
+Manager Service (FastAPI - Port 8000)
+Method Endpoint Description
+POST /receive-folder-path Process folder path and scan files
+GET /get-folders Retrieve all stored folders and files
+DELETE /clear-db Clear database contents
+GET /debug-db Debug endpoint for raw data
+GET /debug-fs Check filesystem access
+Backend Service (Node.js - Port 5000)
+Method Endpoint Description
+POST /api/folder Receive folder data from frontend
+GET /api/folders Get all stored folders
+DELETE /api/clear-db Clear database
 📁 Project Structure
 text
-project/
-├── medical/
-│ ├── frontend/ # React application
-│ └── backend/ # Node.js Express server
-├── manager/
-│ ├── app.py # FastAPI manager service
-│ ├── requirements.txt # Python dependencies
-│ └── Dockerfile # Manager container setup
-├── docker-compose.yml # Multi-container setup
+folder-manager/
+├── docker-compose.yml # Multi-service configuration
+├── start.sh # Startup automation script
+├── stop.sh # Shutdown script
+├── restart.sh # Restart script
+├── .gitignore # Git ignore rules
 └── README.md # This file
-🚀 Deployment
-Production Build
-bash
-docker-compose -f docker-compose.prod.yml up --build
+
+Services (Docker Images):
+├── Frontend: sinamoshref/newfolder2-frontend
+├── Backend: sinamoshref/newfolder2-backend  
+├── Manager: sinamoshref/newfolder2-manager
+└── Database: postgres:15
+⚙️ Configuration
 Environment Variables
 bash
 
-# Database configuration
+# Database
 
-DATABASE_URL=postgresql://user:password@host:port/dbname
+DATABASE_URL=postgresql://user_test:password_test@db:5432/mydb
 
-# Service ports
+# Service Ports
 
 FRONTEND_PORT=5173
 BACKEND_PORT=5000
 MANAGER_PORT=8000
+DATABASE_PORT=5432
+Volume Mounts
+The system uses Docker volumes for:
+
+Database persistence: postgres_data volume
+
+Filesystem access: Windows drives (C:/, D:/, E:/) mounted as read-only
+
+Application data: Managed internally by containers
+
+🐳 Docker Management
+Automation Scripts
+bash
+
+# Start all services (with health checks)
+
+./start.sh
+
+# Stop all services (preserves database)
+
+./stop.sh
+
+# Restart the entire system
+
+./restart.sh
+
+# View specific service logs
+
+docker-compose logs -f manager
+docker-compose logs -f backend
+Manual Docker Commands
+bash
+
+# Check service status
+
+docker-compose ps
+
+# View all logs
+
+docker-compose logs -f
+
+# Restart specific service
+
+docker-compose restart manager
+
+# Stop and remove everything (including volumes)
+
+docker-compose down -v
+
+# Build specific service
+
+docker-compose build manager
+🔍 Troubleshooting
+Common Issues
+Database Connection Issues
+
+bash
+
+# Check if database is running
+
+docker-compose logs db
+
+# Test database connection
+
+docker exec db pg_isready -U user_test -d mydb
+File Scanning Problems
+
+bash
+
+# Check filesystem access
+
+curl http://localhost:8000/debug-fs
+
+# Verify volume mounts
+
+docker exec manager ls -la /host-fs/
+Port Conflicts
+
+bash
+
+# Check what's using ports
+
+netstat -ano | findstr :5000 # Windows
+lsof -i :5000 # Linux/Mac
+Debug Endpoints
+Service Health: http://localhost:8000/
+
+Database Debug: http://localhost:8000/debug-db
+
+Filesystem Debug: http://localhost:8000/debug-fs
+
+🚀 Deployment
+Production Deployment
+bash
+
+# Use production compose file (if available)
+
+docker-compose -f docker-compose.prod.yml up -d
+
+# Set production environment variables
+
+export NODE_ENV=production
+export DATABASE_URL=your_production_db_url
+Development Mode
+bash
+
+# Enable development features
+
+docker-compose -f docker-compose.dev.yml up -d
 🤝 Contributing
 Fork the repository
 
@@ -214,7 +270,7 @@ Push to branch (git push origin feature/amazing-feature)
 Open a Pull Request
 
 📝 License
-This project is licensed under the MIT License - see the LICENSE.md file for details.
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 🙏 Acknowledgments
 Docker community for containerization tools
@@ -226,14 +282,16 @@ React team for frontend framework
 PostgreSQL for reliable database system
 
 🆘 Support
-If you encounter any problems:
+If you encounter issues:
 
 Check the troubleshooting section above
 
 Examine container logs: docker-compose logs
 
-Ensure all ports are available
+Verify Docker is running: docker info
 
-Verify Docker is running correctly
+Check service health: docker-compose ps
 
-Happy coding! 🎉
+Need help? Check the logs and debug endpoints first! Most issues can be resolved by examining the service logs.
+
+Happy folder managing! 🎉

@@ -1,7 +1,6 @@
 services:
   backend:
-    build: ./medical/backend
-    container_name: backend
+    image: sinamoshref/newfolder2-backend
     ports:
       - "5000:5000"
     networks:
@@ -10,8 +9,7 @@ services:
       - manager
 
   frontend:
-    build: ./medical/frontend
-    container_name: frontend
+    image: sinamoshref/newfolder2-frontend
     ports:
       - "5173:5173"
     networks:
@@ -20,8 +18,7 @@ services:
       - backend
 
   manager:
-    build: ./manager
-    container_name: manager
+    image: sinamoshref/manager
     ports:
       - "8000:8000"
     networks:
@@ -31,14 +28,16 @@ services:
         condition: service_healthy
     environment:
       - DATABASE_URL=postgresql://user_test:password_test@db:5432/mydb
+    volumes:
+      - e:/:/host-fs/e:ro
+      - c:/:/host-fs/c:ro
+      - d:/:/host-fs/d:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
-    volumes:
-      - ./manager:/app
 
   db:
     image: postgres:15
