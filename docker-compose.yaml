@@ -9,7 +9,7 @@ services:
       - manager
 
   frontend:
-    image: sinamoshref/newfolder2-frontend
+    image: sinamoshref/newfolder2-frontend:v1.3.0
     ports:
       - "5173:5173"
     networks:
